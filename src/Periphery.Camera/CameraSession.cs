@@ -516,6 +516,12 @@ public sealed partial class CameraSession : IAsyncDisposable
         {
             // Normal shutdown — not a fault.
         }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            // A backend error raised after stop was requested (for example a
+            // native flush/close failing on the in-flight read) is part of
+            // teardown, not a capture fault.
+        }
         catch (Exception ex)
         {
             Volatile.Write(ref _captureFault, ex);
